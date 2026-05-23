@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "Property Listing API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "propertyId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup Agent",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Jane\",\n  \"last_name\": \"Agent\",\n  \"email\": \"agent@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"agent\"\n}"
+            },
+            "url": "{{baseUrl}}/v1/auth/signup"
+          }
+        },
+        {
+          "name": "Signup Home Seeker",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Seeker\",\n  \"email\": \"seeker@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"home_seeker\"\n}"
+            },
+            "url": "{{baseUrl}}/v1/auth/signup"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"agent@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/v1/auth/login"
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Properties",
+      "item": [
+        {
+          "name": "List Properties (public)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/v1/properties?location=Mumbai&bhk=2&minPrice=10000&maxPrice=5000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "properties"],
+              "query": [
+                { "key": "location", "value": "Mumbai" },
+                { "key": "bhk", "value": "2" },
+                { "key": "minPrice", "value": "10000" },
+                { "key": "maxPrice", "value": "5000000" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Property (agent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('propertyId', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"2BHK in Bandra\",\n  \"description\": \"Spacious apartment near station\",\n  \"location\": \"Mumbai, Bandra\",\n  \"bhk\": 2,\n  \"price\": 2500000\n}"
+            },
+            "url": "{{baseUrl}}/v1/properties"
+          }
+        },
+        {
+          "name": "My Properties (agent)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/v1/properties/mine"
+          }
+        },
+        {
+          "name": "Get Property by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v1/properties/{{propertyId}}"
+          }
+        },
+        {
+          "name": "Update Property (agent)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 2400000\n}"
+            },
+            "url": "{{baseUrl}}/v1/properties/{{propertyId}}"
+          }
+        },
+        {
+          "name": "Delete Property (agent)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/v1/properties/{{propertyId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enquiries",
+      "item": [
+        {
+          "name": "Submit Enquiry",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"property_id\": \"{{propertyId}}\",\n  \"name\": \"John Seeker\",\n  \"email\": \"seeker@example.com\",\n  \"phone\": \"9876543210\",\n  \"message\": \"I am interested in this property.\"\n}"
+            },
+            "url": "{{baseUrl}}/v1/enquiries"
+          }
+        },
+        {
+          "name": "List Enquiries for Property (agent)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/v1/enquiries/property/{{propertyId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
